@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Làm Bài Tập - Lớp 4A</title>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #e0f2fe; padding: 20px; display: flex; justify-content: center; min-height: 100vh; margin: 0; }
+        .quiz-container { background: white; width: 100%; max-width: 650px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 4px solid #fff; }
+        .header { background: #f0f9ff; padding: 15px; border-radius: 12px; border: 2px dashed #bae6fd; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; position: sticky; top: 0; z-index: 10; }
+        .header h2 { font-size: 1.1rem; margin: 0; color: #0284c7; text-transform: uppercase; }
+        .timer { font-size: 1.5rem; font-weight: 900; color: #dc2626; background: #fee2e2; padding: 5px 10px; border-radius: 8px; border: 1px solid #ef4444; }
+        .question-block { background: #fff; border: 2px solid #e2e8f0; padding: 20px; margin-bottom: 20px; border-radius: 12px; transition: 0.2s; }
+        .question-block:hover { border-color: #38bdf8; }
+        .question-text { font-size: 1.1rem; font-weight: bold; margin-bottom: 15px; line-height: 1.4; color: #1e293b; }
+        .options label { display: block; padding: 12px; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 1rem; }
+        .options label:hover { background: #f0f9ff; border-color: #0284c7; color: #0284c7; font-weight: 500; }
+        .options input { margin-right: 10px; transform: scale(1.3); }
+        #btn-nop { width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 18px; font-weight: 900; color: white; cursor: pointer; background: linear-gradient(to bottom, #38bdf8, #0284c7); box-shadow: 0 6px 0 #075985; transition: all 0.1s; margin-top: 15px; }
+        #btn-nop:active { top: 6px; box-shadow: none; transform: translateY(4px); }
+        .result-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 9999; }
+        .result-box { background: white; padding: 40px; width: 90%; max-width: 400px; border-radius: 20px; text-align: center; border-top: 8px solid #ea580c; animation: popUp 0.4s ease; }
+        .result-score { font-size: 4rem; font-weight: 900; color: #ea580c; margin: 10px 0; }
+        .btn-group-result button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; color: white; transition: 0.2s; }
+        .btn-review { background: #f59e0b; } .btn-continue { background: #0284c7; }
+        .btn-disabled { background: #94a3b8; cursor: not-allowed; } 
+        .res-correct { background-color: #dcfce7 !important; border: 2px solid #22c55e !important; color: #166534; }
+        .res-wrong { background-color: #fee2e2 !important; border: 2px solid #ef4444 !important; color: #991b1b; }
+        @keyframes popUp { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div style="margin-bottom:15px"><a href="Menu.html" style="text-decoration:none; color:#64748b; font-weight:bold; font-size:14px">⬅ Quay về chọn môn khác</a></div>
+
+        <div class="header">
+            <div class="info">
+                <h2 id="ten-bai-tap">TOÁN - TUẦN ...</h2>
+                <p style="margin-top:5px; font-size:13px">Học sinh: <span id="student-display" style="font-weight:bold; color:#0284c7">Đang tải...</span></p>
+            </div>
+            <div class="timer">⏱ <span id="timer">--:--</span></div>
+        </div>
+
+        <div class="question-block">
+            <div class="question-text">Câu 1: Câu hỏi mẫu?</div>
+            <div class="options">
+                <label><input type="radio" name="q1" value="A"> A. Đáp án A</label>
+                <label><input type="radio" name="q1" value="B" data-correct="true"> B. Đáp án B</label>
+            </div>
+        </div>
+
+        <button id="btn-nop">NỘP BÀI</button>
+        <p id="status-log" style="text-align:center; color:#666; font-size:12px; margin-top:10px;"></p>
+    </div>
+
+    <script>
+        const firebaseConfig = { apiKey: "AIzaSyA77lLi_JCLIdR535KEfg3S0_Ge2EorPMo", authDomain: "baikiemtracuoiki.firebaseapp.com", projectId: "baikiemtracuoiki", storageBucket: "baikiemtracuoiki.firebasestorage.app", messagingSenderId: "953819948776", appId: "1:953819948776:web:4e9a017a6c5fc10ed28b5d" };
+        let db; try { firebase.initializeApp(firebaseConfig); db = firebase.firestore(); document.getElementById("status-log").innerText = "✅ Hệ thống sẵn sàng."; } catch (e) { document.getElementById("status-log").innerText = "⚠️ Lỗi kết nối: " + e.message; }
+
+        const studentName = localStorage.getItem("hocSinhLop4A");
+        document.getElementById("student-display").innerText = studentName ? studentName : "Chưa đăng nhập";
+
+        // --- KHỞI TẠO HỆ THỐNG ---
+        let totalTimeSeconds = 0; // Thời gian làm thực tế
+        let countdownSeconds = 0; // Đếm ngược
+        let timerInterval;
+        let isLimitedTime = false;
+        let monKey = "";
+
+        async function initSystem() {
+            if (!studentName) return;
+            
+            // 1. Xác định môn học
+            const tieuDe = document.getElementById("ten-bai-tap").innerText.toUpperCase();
+            if(tieuDe.includes("TOÁN") || tieuDe.includes("TOAN")) monKey = "toan";
+            else if(tieuDe.includes("TIẾNG VIỆT") || tieuDe.includes("TV")) monKey = "tv";
+            else if(tieuDe.includes("KHOA")) monKey = "khoa";
+            else if(tieuDe.includes("SỬ") || tieuDe.includes("ĐỊA")) monKey = "sudia";
+            else if(tieuDe.includes("ĐẠO")) monKey = "daoduc";
+            else if(tieuDe.includes("CÔNG") || tieuDe.includes("CN")) monKey = "congnghe";
+            else if(tieuDe.includes("MỸ") || tieuDe.includes("MT")) monKey = "mythuat";
+            else if(tieuDe.includes("TRẢI") || tieuDe.includes("HĐTN")) monKey = "hdtnghiem";
+
+            try {
+                // 2. Kiểm tra LỊCH THI & NÚT BẬT TẮT
+                const now = new Date();
+                const configDoc = await db.collection("CAU_HINH").doc("trang_thai_mon").get();
+                const scheduleDoc = await db.collection("CAU_HINH").doc("lich_thi").get();
+                
+                let isOpen = true; // Mặc định mở
+                let reason = "";
+
+                // Ưu tiên 1: Lịch thi (Nếu có đặt lịch)
+                if (scheduleDoc.exists && scheduleDoc.data()[monKey] && scheduleDoc.data()[monKey].start) {
+                    const sData = scheduleDoc.data()[monKey];
+                    const start = new Date(sData.start);
+                    const end = sData.end ? new Date(sData.end) : null;
+
+                    if (now < start) { isOpen = false; reason = `⏰ CHƯA ĐẾN GIỜ THI!\nĐề sẽ mở lúc: ${start.toLocaleString()}`; }
+                    else if (end && now > end) { isOpen = false; reason = "⏰ ĐÃ HẾT GIỜ THI!"; }
+                } 
+                // Ưu tiên 2: Nút gạt thủ công (Chỉ check nếu không có lịch hoặc đang trong giờ)
+                else if (configDoc.exists && configDoc.data()[monKey] === false) {
+                    isOpen = false; reason = "⛔ BÀI THI ĐANG ĐÓNG!";
+                }
+
+                if (!isOpen) { alert(reason); window.location.href = "Menu.html"; return; }
+
+                // 3. Kiểm tra Chặn làm lại
+                if (configDoc.exists && configDoc.data().chan_lam_lai === true) {
+                    const scoreSnap = await db.collection("KET_QUA_TONG_HOP").where("hoc_sinh", "==", studentName).where("bai_tap", "==", document.getElementById("ten-bai-tap").innerText).get();
+                    if (!scoreSnap.empty) { alert("⚠️ BẠN ĐÃ LÀM BÀI RỒI! (Chế độ 1 lần)"); window.location.href = "Menu.html"; return; }
+                }
+
+                // 4. Cài đặt thời gian
+                const timeDoc = await db.collection("CAU_HINH").doc("thoi_gian_lam_bai").get();
+                if(timeDoc.exists) {
+                    const mins = timeDoc.data()[monKey] || 0;
+                    if(mins > 0) { isLimitedTime = true; countdownSeconds = mins * 60; }
+                }
+
+                startTimer();
+
+            } catch (e) { console.error(e); startTimer(); }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                totalTimeSeconds++;
+                if (isLimitedTime) {
+                    countdownSeconds--;
+                    let m = Math.floor(countdownSeconds / 60).toString().padStart(2, '0');
+                    let s = (countdownSeconds % 60).toString().padStart(2, '0');
+                    document.getElementById("timer").innerText = `${m}:${s}`;
+                    if(countdownSeconds <= 0) { clearInterval(timerInterval); alert("⏰ HẾT GIỜ! Hệ thống tự động thu bài."); xuLyNopBai(); }
+                } else {
+                    let m = Math.floor(totalTimeSeconds / 60).toString().padStart(2, '0');
+                    let s = (totalTimeSeconds % 60).toString().padStart(2, '0');
+                    document.getElementById("timer").innerText = `${m}:${s}`;
+                }
+            }, 1000);
+        }
+        
+        initSystem(); // Chạy hệ thống
+
+        // --- XỬ LÝ NỘP BÀI ---
+        const btnNop = document.getElementById("btn-nop");
+        if(btnNop) btnNop.addEventListener("click", xuLyNopBai);
+
+        async function xuLyNopBai() {
+            if(btnNop.disabled) return;
+            btnNop.disabled = true; btnNop.innerText = "ĐANG CHẤM..."; btnNop.style.opacity = "0.7";
+            clearInterval(timerInterval);
+
+            const tieuDe = document.getElementById("ten-bai-tap").innerText;
+            const questionBlocks = document.querySelectorAll(".question-block");
+            let score = 0; let total = questionBlocks.length;
+
+            questionBlocks.forEach(block => {
+                const inputs = block.querySelectorAll("input[type='radio']");
+                let isCorrect = false;
+                inputs.forEach(input => { if (input.checked && input.getAttribute("data-correct") === "true") isCorrect = true; });
+                if (isCorrect) score++;
+            });
+
+            const diemSo = (total > 0) ? (score / total) * 10 : 0;
+            const diemLamTron = Number(diemSo.toFixed(1));
+
+            try {
+                if (studentName) {
+                    // Check lại chặn làm lại
+                    const configDoc = await db.collection("CAU_HINH").doc("trang_thai_mon").get();
+                    if (configDoc.exists && configDoc.data().chan_lam_lai === true) {
+                        const sCheck = await db.collection("KET_QUA_TONG_HOP").where("hoc_sinh", "==", studentName).where("bai_tap", "==", tieuDe).get();
+                        if(!sCheck.empty) { alert("Đã có bài làm trước đó."); window.location.href = "Menu.html"; return; }
+                    }
+
+                    // Lưu điểm
+                    const q = db.collection("KET_QUA_TONG_HOP").where("hoc_sinh", "==", studentName).where("bai_tap", "==", tieuDe);
+                    const snapshot = await q.get();
+                    let isNewRecord = false; let oldScore = -1;
+
+                    if (!snapshot.empty) {
+                        const oldDoc = snapshot.docs[0]; oldScore = oldDoc.data().diem;
+                        if (diemLamTron > oldScore) {
+                            await db.collection("KET_QUA_TONG_HOP").doc(oldDoc.id).set({
+                                hoc_sinh: studentName, bai_tap: tieuDe, diem: diemLamTron, so_cau_dung: score, tong_so_cau: total, 
+                                thoi_gian_lam: totalTimeSeconds, ngay_nop: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                            isNewRecord = true;
+                        }
+                    } else {
+                        await db.collection("KET_QUA_TONG_HOP").add({
+                            hoc_sinh: studentName, bai_tap: tieuDe, diem: diemLamTron, so_cau_dung: score, tong_so_cau: total, 
+                            thoi_gian_lam: totalTimeSeconds, ngay_nop: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        isNewRecord = true;
+                    }
+
+                    // Check xem đáp án
+                    let allowReview = false; 
+                    if(configDoc.exists && configDoc.data().xem_dap_an === true) allowReview = true;
+
+                    hienThiKetQua(diemLamTron, score, total, isNewRecord, oldScore, allowReview);
+                    banPhaoGiay(diemLamTron); docLoiChuc(studentName, diemLamTron);
+                } else {
+                    alert(`Chưa đăng nhập! Điểm: ${diemLamTron}`); btnNop.disabled = false; btnNop.innerText = "NỘP BÀI";
+                }
+            } catch (e) { alert("Lỗi: " + e.message); btnNop.disabled = false; btnNop.innerText = "THỬ LẠI"; }
+        }
+
+        function hienThiKetQua(diem, dung, tong, isNewRecord, oldScore, allowReview) {
+            let msgTitle = isNewRecord || oldScore === -1 ? "✅ NỘP BÀI THÀNH CÔNG!" : `⚠️ CHƯA VƯỢT QUA KỶ LỤC CŨ (${oldScore})`;
+            let btnReviewHtml = allowReview ? `<button class="btn-review" id="btn-review">🔍 Xem lại bài</button>` : `<button class="btn-disabled">🚫 Đã ẩn đáp án</button>`;
+            const div = document.createElement("div"); div.id = "result-popup"; div.className = "result-overlay"; div.style.display = "flex";
+            div.innerHTML = `<div class="result-box"><h3>${msgTitle}</h3><div class="result-score">${diem}</div><div class="result-info">Đúng <strong>${dung}/${tong}</strong> câu.</div><div class="btn-group-result">${btnReviewHtml}<button class="btn-continue" onclick="window.location.href='Menu.html'">➜ Làm môn khác</button></div></div>`;
+            document.body.appendChild(div);
+            if(allowReview) document.getElementById("btn-review").addEventListener("click", xemLaiBai);
+        }
+
+        function xemLaiBai() {
+            document.getElementById("result-popup").style.display = "none"; document.getElementById("btn-nop").style.display = "none";
+            document.querySelectorAll("input").forEach(i => i.disabled = true);
+            document.querySelectorAll("input[data-correct='true']").forEach(i => i.parentElement.classList.add("res-correct"));
+            document.querySelectorAll("input:checked:not([data-correct='true'])").forEach(i => i.parentElement.classList.add("res-wrong"));
+            window.scrollTo(0,0);
+            const btn = document.createElement("button"); btn.innerText = "⬅ Quay về Menu"; btn.style.marginTop = "20px"; btn.style.background = "#64748b"; btn.style.color = "white"; btn.style.padding = "15px"; btn.style.border = "none"; btn.style.borderRadius = "10px"; btn.style.fontWeight = "bold"; btn.style.cursor = "pointer";
+            btn.onclick = () => window.location.href = "Menu.html"; document.querySelector(".quiz-container").appendChild(btn);
+        }
+
+        function banPhaoGiay(diem) { if (diem < 5) return; var end = Date.now() + 2000; (function frame() { confetti({ particleCount: 5, spread: 55, origin: { x: 0 } }); confetti({ particleCount: 5, spread: 55, origin: { x: 1 } }); if (Date.now() < end) requestAnimationFrame(frame); }()); }
+        function docLoiChuc(ten, diem) { if ('speechSynthesis' in window) { let msg = diem >= 9 ? `Xuất sắc! Chúc mừng ${ten}` : `Bạn ${ten} được ${diem} điểm`; let ut = new SpeechSynthesisUtterance(msg); ut.lang = 'vi-VN'; window.speechSynthesis.speak(ut); } }
+    </script>
+</body>
+</html>

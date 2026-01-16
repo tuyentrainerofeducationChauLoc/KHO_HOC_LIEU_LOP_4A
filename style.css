@@ -1,0 +1,35 @@
+body { font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; height: 100vh; background-color: #f1f5f9; }
+
+/* Sidebar bên trái */
+.sidebar { width: 250px; background: white; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; }
+.logo { padding: 20px; font-size: 24px; font-weight: bold; color: #0284c7; text-align: center; border-bottom: 1px solid #f1f5f9; }
+.menu { list-style: none; padding: 0; margin: 0; }
+.menu li { padding: 15px 20px; cursor: pointer; color: #64748b; font-weight: 500; transition: 0.2s; border-left: 4px solid transparent; }
+.menu li:hover, .menu li.active { background: #f0f9ff; color: #0284c7; border-left-color: #0284c7; }
+.menu li i { width: 25px; }
+
+/* Nội dung chính */
+.main-content { flex: 1; padding: 30px; overflow-y: auto; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+.top-bar h1 { margin: 0; color: #1e293b; }
+#search-box { padding: 10px 20px; width: 300px; border-radius: 50px; border: 1px solid #cbd5e1; outline: none; }
+
+/* Lưới bài tập */
+.grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+.card { background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.3s; position: relative; display: flex; flex-direction: column; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-color: #0284c7; }
+
+.badge { position: absolute; top: 15px; right: 15px; font-size: 10px; padding: 4px 8px; border-radius: 10px; color: white; text-transform: uppercase; font-weight: bold; }
+.card h3 { margin: 20px 0 10px 0; font-size: 16px; color: #334155; flex: 1; }
+.btn-open { text-decoration: none; background: #0284c7; color: white; padding: 10px; text-align: center; border-radius: 6px; font-weight: bold; transition: 0.2s; margin-top: 15px; }
+.btn-open:hover { background: #0369a1; }
+
+/* Màu sắc từng môn */
+.bg-Toan { background: #ef4444; } /* Đỏ */
+.bg-Tieng_Viet { background: #f59e0b; } /* Vàng */
+.bg-Tieng_Anh { background: #8b5cf6; } /* Tím */
+.bg-Khoa_hoc { background: #10b981; } /* Xanh lá */
+.bg-Lich_su_dia_li { background: #06b6d4; } /* Xanh dương nhạt */
+.bg-Cong_nghe { background: #6366f1; } /* Indigo */
+.bg-Dao_duc { background: #ec4899; } /* Hồng */
+.bg-Hoat_dong_trai_nghiem { background: #f97316; } /* Cam */

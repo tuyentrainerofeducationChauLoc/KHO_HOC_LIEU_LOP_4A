@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHO HỌC LIỆU SỐ LỚP 4A</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">📚 LỚP 4A</div>
+    <ul class="menu" id="menu-filters">
+        <li class="active" onclick="filterBySubject('all')"><i class="fa-solid fa-layer-group"></i> Tất cả</li>
+        <li onclick="filterBySubject('Toan')"><i class="fa-solid fa-calculator"></i> Toán</li>
+        <li onclick="filterBySubject('Tieng_Viet')"><i class="fa-solid fa-book-open"></i> Tiếng Việt</li>
+        <li onclick="filterBySubject('Tieng_Anh')"><i class="fa-solid fa-language"></i> Tiếng Anh</li>
+        <li onclick="filterBySubject('Khoa_hoc')"><i class="fa-solid fa-flask"></i> Khoa học</li>
+        <li onclick="filterBySubject('Lich_su_dia_li')"><i class="fa-solid fa-globe"></i> Sử - Địa</li>
+        <li onclick="filterBySubject('Cong_nghe')"><i class="fa-solid fa-microchip"></i> Công nghệ</li>
+        <li onclick="filterBySubject('Dao_duc')"><i class="fa-solid fa-heart"></i> Đạo đức</li>
+        <li onclick="filterBySubject('Hoat_dong_trai_nghiem')"><i class="fa-solid fa-users"></i> HĐ Trải nghiệm</li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <div class="top-bar">
+        <h1>Kho Học Liệu</h1>
+        <input type="text" id="search-box" placeholder="🔍 Tìm kiếm bài tập..." onkeyup="searchData()">
+    </div>
+
+    <div class="grid-container" id="grid-result">
+        </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
