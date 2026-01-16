@@ -3,7 +3,7 @@
 const SUBJECTS = [
     { id: 'Toan', name: 'Toán' },
     { id: 'Tieng_Viet', name: 'Tiếng Việt' },
-    { id: 'Tieng_Anh', name: 'Tiếng Anh' }, // Đã sửa khớp với folder Tieng_Anh
+    { id: 'Tieng_Anh', name: 'Tiếng Anh' },
     { id: 'Khoa_hoc', name: 'Khoa học' },
     { id: 'Lich_su_dia_li', name: 'Lịch sử - Địa lí' },
     { id: 'Cong_nghe', name: 'Công nghệ' },
@@ -24,7 +24,7 @@ SUBJECTS.forEach(mon => {
     }
 });
 
-// 3. CODE XỬ LÝ HIỂN THỊ (KHÔNG CẦN SỬA GÌ DƯỚI NÀY)
+// 3. CODE XỬ LÝ HIỂN THỊ
 const grid = document.getElementById("grid-result");
 
 function render(list) {
@@ -37,7 +37,6 @@ function render(list) {
     list.forEach(item => {
         const card = document.createElement("div");
         card.className = "card";
-        // Thêm màu sắc dựa theo môn
         card.innerHTML = `
             <span class="badge bg-${item.folder}">${formatName(item.folder)}</span>
             <h3>${item.ten}</h3>
@@ -48,11 +47,14 @@ function render(list) {
 }
 
 function filterBySubject(folderName) {
-    // Đổi màu menu active
-    document.querySelectorAll(".menu li").forEach(li => li.classList.remove("active"));
-    // Tìm thẻ li được click (xử lý lỗi event bubbling)
-    const activeLi = event.target.closest('li');
-    if (activeLi) activeLi.classList.add("active");
+    // --- ĐOẠN NÀY ĐÃ ĐƯỢC NÂNG CẤP ĐỂ AN TOÀN HƠN ---
+    // Chỉ đổi màu menu khi có người click thật sự
+    if (typeof event !== 'undefined' && event) {
+        document.querySelectorAll(".menu li").forEach(li => li.classList.remove("active"));
+        const activeLi = event.target.closest('li');
+        if (activeLi) activeLi.classList.add("active");
+    }
+    // ------------------------------------------------
 
     if (folderName === 'all') {
         render(DATA);
